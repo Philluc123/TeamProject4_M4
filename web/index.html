@@ -9,28 +9,19 @@
 <style>
   :root {
     --paper: #f5f0e6; --ink: #1c1a17; --muted: #6b645a; --rule: #1c1a17;
-    --soft-rule: #c9bfae; --accent: #8a1c1c; --field: #fffdf8;
+    --soft-rule: #c9bfae; --accent: #8a1c1c; --field: #fffdf8; --ok: #2f6b3a;
     --term-bg: #151515; --term-ink: #d8d4cc;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font: 16px/1.55 "Libre Baskerville", Georgia, serif;
-  }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "Libre Baskerville", Georgia, serif; }
   .page { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
 
   /* Masthead */
   .masthead { text-align: center; border-bottom: 4px double var(--rule); padding-bottom: 8px; }
-  .masthead h1 {
-    font: 900 clamp(2.4rem, 7vw, 4.6rem)/1 "Playfair Display", Georgia, serif;
-    margin: 0; letter-spacing: -0.01em;
-  }
+  .masthead h1 { font: 900 clamp(2.4rem, 7vw, 4.6rem)/1 "Playfair Display", Georgia, serif; margin: 0; letter-spacing: -0.01em; }
   .masthead .tag { font-style: italic; color: var(--muted); margin: 6px 0 0; }
-  .dateline {
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    border-bottom: 1px solid var(--rule); padding: 6px 0; font-size: 0.8rem;
-    text-transform: uppercase; letter-spacing: 0.08em;
-  }
+  .dateline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule);
+    padding: 6px 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
 
   /* Layout */
   .layout { display: grid; grid-template-columns: 380px 1fr; gap: 0; margin-top: 20px; }
@@ -41,65 +32,65 @@
     .desk { padding-right: 0; border-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
     .front { padding-left: 0; padding-top: 20px; }
   }
-  .kicker {
-    font: 700 0.75rem/1 "Libre Baskerville", serif; text-transform: uppercase;
-    letter-spacing: 0.14em; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule);
-    padding: 6px 0; margin: 0 0 12px;
-  }
+  .kicker { font: 700 0.75rem/1 "Libre Baskerville", serif; text-transform: uppercase; letter-spacing: 0.14em;
+    border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; margin: 0 0 12px; }
 
-  /* Topic form */
-  label.small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
-  input, select {
-    font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--field);
-    border: 1px solid var(--soft-rule); padding: 6px 8px; width: 100%; min-width: 0;
-  }
-  input:focus, select:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  /* Form */
+  label.small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 10px 0 4px; }
+  input { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--field); border: 1px solid var(--soft-rule);
+    padding: 8px 10px; width: 100%; min-width: 0; }
+  input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
   .topic { border-bottom: 1px dotted var(--soft-rule); padding: 10px 0; }
-  .topic .row { display: grid; grid-template-columns: 1fr 96px 58px 30px; gap: 6px; }
-  .topic .why { margin-top: 6px; font-style: italic; }
-  .x { background: none; border: 0; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: 0; }
+  .topic .row { display: grid; grid-template-columns: 1fr 30px; gap: 6px; align-items: center; }
+  .topic .name { font-size: 1.05rem; font-weight: 700; }
+  .topic .notes { margin-top: 6px; font-style: italic; font-size: 0.85rem; }
+  .x { background: none; border: 0; font-size: 1.3rem; cursor: pointer; color: var(--muted); padding: 0; }
   .x:hover { color: var(--accent); }
-  .controls { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-  button.btn {
-    font: 700 0.8rem/1 "Libre Baskerville", serif; text-transform: uppercase; letter-spacing: 0.1em;
-    padding: 10px 14px; cursor: pointer; border: 1px solid var(--ink); background: transparent; color: var(--ink);
-  }
+  .examples { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+  .chip { font: inherit; font-size: 0.8rem; border: 1px solid var(--soft-rule); background: var(--field); color: var(--ink);
+    padding: 3px 8px; margin: 3px 3px 0 0; cursor: pointer; border-radius: 999px; }
+  .chip:hover { border-color: var(--ink); }
+  .controls { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button.btn { font: 700 0.8rem/1 "Libre Baskerville", serif; text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 11px 14px; cursor: pointer; border: 1px solid var(--ink); background: transparent; color: var(--ink); }
   button.btn.primary { background: var(--ink); color: var(--paper); }
-  button.btn:disabled { opacity: 0.5; cursor: wait; }
-  .check { font-size: 0.8rem; display: flex; gap: 6px; align-items: center; color: var(--muted); }
-  .check input { width: auto; }
-  .hint { font-size: 0.75rem; color: var(--muted); font-style: italic; margin: 8px 0 0; }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hint { font-size: 0.78rem; color: var(--muted); font-style: italic; margin: 10px 0 0; }
+  details.opts { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+  details.opts label { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  details.opts input { width: auto; }
 
-  /* Terminal */
-  .terminal-wrap { margin-top: 24px; }
-  .terminal {
-    background: var(--term-bg); color: var(--term-ink); height: 360px; overflow: auto;
-    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 10px 12px; margin: 0;
-    white-space: pre-wrap; word-break: break-word;
-  }
-  .terminal .h { color: #f2c46d; font-weight: bold; }
-  .terminal .ok { color: #8fd18f; }
-  .terminal .err { color: #ff8a80; }
-  .terminal .dim { color: #8a857c; }
-  .status { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+  /* Progress */
+  .progress { margin-top: 22px; }
+  .status { font-size: 0.85rem; margin: 0 0 8px; }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px dotted var(--soft-rule); font-size: 0.85rem; }
+  .steps .t { font-weight: 700; }
+  .steps .s { color: var(--muted); display: block; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--soft-rule); }
+  .dot.busy { background: var(--accent); animation: pulse 1.1s ease-in-out infinite; }
+  .dot.done { background: var(--ok); }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .dot.busy { animation: none; } }
+  details.log { margin-top: 16px; font-size: 0.8rem; color: var(--muted); }
+  details.log summary { cursor: pointer; }
+  .terminal { background: var(--term-bg); color: var(--term-ink); height: 300px; overflow: auto; margin: 8px 0 0;
+    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+  .terminal .h { color: #f2c46d; font-weight: bold; } .terminal .err { color: #ff8a80; }
+  .terminal .ok { color: #8fd18f; } .terminal .dim { color: #8a857c; }
 
   /* Newsletter */
-  .paper h1 {
-    font: 900 clamp(1.8rem, 4vw, 2.6rem)/1.1 "Playfair Display", Georgia, serif;
-    margin: 0 0 8px; text-align: center;
-  }
+  .paper h1 { font: 900 clamp(1.8rem, 4vw, 2.6rem)/1.1 "Playfair Display", Georgia, serif; margin: 0 0 8px; text-align: center; }
   .paper .lede { text-align: center; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
   .paper .sections { column-width: 300px; column-gap: 32px; column-rule: 1px solid var(--soft-rule); margin-top: 16px; }
-  .paper section { break-inside: avoid; margin-bottom: 20px; }
-  .paper h2 {
-    font: 700 1.35rem/1.2 "Playfair Display", Georgia, serif; margin: 0;
-    border-top: 2px solid var(--rule); padding-top: 6px;
-  }
-  .paper sub { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+  .paper section { break-inside: avoid; margin-bottom: 22px; }
+  .paper h2 { font: 700 1.35rem/1.2 "Playfair Display", Georgia, serif; margin: 0; border-top: 2px solid var(--rule); padding-top: 6px; }
+  .paper sub { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
   .paper ul { padding-left: 18px; margin: 6px 0; }
-  .paper li { margin-bottom: 8px; }
-  .paper a { color: var(--accent); }
+  .paper li { margin-bottom: 10px; }
+  .paper a { color: var(--accent); font-weight: 700; font-size: 0.95rem; text-underline-offset: 2px; }
   .paper p { margin: 6px 0; }
+  .paper .checked { font-size: 0.75rem; color: var(--ok); margin-top: 4px; }
   .paper .foot { border-top: 4px double var(--rule); margin-top: 12px; padding-top: 8px; font-size: 0.8rem; color: var(--muted); }
   .empty { text-align: center; color: var(--muted); font-style: italic; padding: 60px 0; }
 </style>
@@ -112,32 +103,38 @@
   </header>
   <div class="dateline">
     <span id="today"></span>
-    <span>Scout · Editor · Fact-checker</span>
+    <span>Researched · Written · Fact-checked</span>
   </div>
 
   <div class="layout">
     <aside class="desk">
-      <h2 class="kicker">Assignment Desk</h2>
+      <h2 class="kicker">What do you want to follow?</h2>
       <label class="small" for="reader">Your name</label>
-      <input id="reader" placeholder="So your news stays separate from other testers'" autocomplete="given-name">
+      <input id="reader" placeholder="So we remember what you've already seen" autocomplete="given-name">
       <div id="topics"></div>
+      <div class="examples" id="examples">Try: </div>
       <div class="controls">
-        <button class="btn" id="add" type="button">+ Topic</button>
-        <button class="btn primary" id="run" type="button">Run the presses</button>
-        <label class="check"><input type="checkbox" id="nomem"> don't remember this run</label>
+        <button class="btn" id="add" type="button">+ Another topic</button>
+        <button class="btn primary" id="run" type="button">Get my brief</button>
       </div>
-      <p class="hint">Up to <span id="maxt">3</span> topics. Each one takes about 1–2 minutes, so keep this tab open while it runs. Closing it stops the run.</p>
+      <p class="hint">Type anything you follow: a game, an artist, a team, a technology, a health topic. Up to <span id="maxt">3</span> topics; keep this tab open while it runs.</p>
+      <details class="opts"><summary>Options</summary>
+        <label><input type="checkbox" id="nomem"> Don't remember this run (stories can show up again next time)</label>
+      </details>
 
-      <div class="terminal-wrap">
-        <h2 class="kicker">Wire Room</h2>
-        <pre class="terminal" id="term"><span class="dim">Agent output appears here when you run.</span></pre>
-        <div class="status" id="status">Idle.</div>
+      <div class="progress" id="progress" hidden>
+        <h2 class="kicker">On the presses</h2>
+        <p class="status" id="status"></p>
+        <ul class="steps" id="steps"></ul>
+        <details class="log"><summary>Show the agents' work (technical log)</summary>
+          <pre class="terminal" id="term"></pre>
+        </details>
       </div>
     </aside>
 
     <main class="front">
       <h2 class="kicker">Today's Edition</h2>
-      <article class="paper" id="paper"><p class="empty">No edition yet. Set your topics and run the presses.</p></article>
+      <article class="paper" id="paper"></article>
     </main>
   </div>
 </div>
@@ -145,86 +142,91 @@
 <script>
 const $ = (id) => document.getElementById(id);
 $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+const EMPTY = '<p class="empty">No edition yet. Type a topic and press <b>Get my brief</b>.</p>';
+let maxTopics = 3;
 
-// ---- Topics form ----
-function addTopic(t = {}) {
+// ---- Topic form: one topic box + optional notes (M4 testing: the kind and day fields confused all 5 testers)
+function addTopic(name = "", notes = "") {
   const div = document.createElement("div");
   div.className = "topic";
   div.innerHTML = `
     <div class="row">
-      <input class="name" placeholder="Topic or search query">
-      <select class="kind"><option value="news">News</option><option value="artist">Artist</option><option value="research">Research</option></select>
-      <input class="days" type="number" min="1" max="60" title="Lookback (days)">
-      <button class="x" type="button" title="Remove">&times;</button>
+      <input class="name" placeholder="A topic, e.g. quantum computing" aria-label="Topic">
+      <button class="x" type="button" title="Remove this topic" aria-label="Remove topic">&times;</button>
     </div>
-    <input class="why" placeholder="Why do you care? (optional)">`;
-  div.querySelector(".name").value = t.name || "";
-  div.querySelector(".kind").value = t.kind || "news";
-  div.querySelector(".days").value = t.days || 3;
-  div.querySelector(".why").value = t.why || "";
-  div.dataset.query = t.query && t.query !== t.name ? t.query : "";
-  div.querySelector(".name").addEventListener("input", () => { div.dataset.query = ""; });
-  div.querySelector(".x").onclick = () => { div.remove(); updateAdd(); };
+    <input class="notes" placeholder="Notes (optional): e.g. only new releases, or this month" aria-label="Notes">`;
+  div.querySelector(".name").value = name;
+  div.querySelector(".notes").value = notes;
+  div.querySelector(".x").onclick = () => {
+    div.remove();
+    if (!document.querySelector(".topic")) addTopic();
+    updateAdd();
+  };
   $("topics").appendChild(div);
   updateAdd();
+  return div;
 }
-let maxTopics = 3;
 function updateAdd() {
   const full = document.querySelectorAll(".topic").length >= maxTopics;
   $("add").disabled = full;
-  $("add").title = full ? `Up to ${maxTopics} topics per run` : "";
+  $("add").title = full ? `Up to ${maxTopics} topics per brief` : "";
 }
 function readTopics() {
   return [...document.querySelectorAll(".topic")].map((d) => ({
     name: d.querySelector(".name").value.trim(),
-    query: d.dataset.query || d.querySelector(".name").value.trim(),
-    kind: d.querySelector(".kind").value,
-    days: Number(d.querySelector(".days").value) || 3,
-    why: d.querySelector(".why").value.trim(),
+    notes: d.querySelector(".notes").value.trim(),
   })).filter((t) => t.name);
 }
-$("add").onclick = () => addTopic();
+function useExample(text) {
+  const blank = [...document.querySelectorAll(".topic .name")].find((i) => !i.value.trim());
+  if (blank) { blank.value = text; blank.focus(); return; }
+  if (document.querySelectorAll(".topic").length < maxTopics) addTopic(text);
+}
+$("add").onclick = () => addTopic().querySelector(".name").focus();
+addTopic();
 
 fetch("/api/topics").then((r) => r.json()).then((cfg) => {
   maxTopics = cfg.max_topics || maxTopics;
   $("maxt").textContent = maxTopics;
-  (cfg.topics || []).slice(0, maxTopics).forEach(addTopic);
-}).catch(() => addTopic());
+  (cfg.examples || []).forEach((ex) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = ex;
+    b.onclick = () => useExample(ex);
+    $("examples").appendChild(b);
+  });
+  updateAdd();
+}).catch(() => {});
 
-// Remember the tester's name on this device only (works fine without storage)
+// Remember the reader's name on this device only (works fine without storage)
 try { $("reader").value = localStorage.getItem("signalbrief-reader") || ""; } catch (e) {}
 $("reader").addEventListener("change", () => {
   try { localStorage.setItem("signalbrief-reader", $("reader").value.trim()); } catch (e) {}
   loadNewsletter();
 });
 
-// ---- Terminal ----
-const term = $("term");
-function lineClass(line) {
-  if (/^(===|\[result\]|\[handoff)/.test(line)) return "h";
-  if (/\[error\]|Traceback|Error:/.test(line)) return "err";
-  if (/SUPPORTED|^Saved /.test(line)) return "ok";
-  if (/^\[(trace|memory|react)/.test(line)) return "dim";
-  return "";
-}
-function writeLine(line) {
-  const atBottom = term.scrollHeight - term.scrollTop - term.clientHeight < 40;
-  const span = document.createElement("span");
-  const cls = lineClass(line);
-  if (cls) span.className = cls;
-  span.textContent = line + "\n";
-  term.appendChild(span);
-  if (atBottom) term.scrollTop = term.scrollHeight;
-}
-
-// ---- Minimal Markdown -> HTML for the newsletter format ----
+// ---- Minimal Markdown -> HTML for the newsletter format
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function inline(s) {
   return esc(s)
     .replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/g, "<sub>$1</sub>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/(^|\s)_(.+?)_(\s|$)/g, "$1<em>$2</em>$3");
+}
+function renderBody(md) {
+  let html = "", inList = false;
+  for (const raw of md.split("\n")) {
+    const line = raw.trimEnd();
+    if (/^\s*[-*] /.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${inline(line.replace(/^\s*[-*] /, ""))}</li>`; continue;
+    }
+    if (inList) { html += "</ul>"; inList = false; }
+    if (line) html += `<p>${inline(line)}</p>`;
+  }
+  if (inList) html += "</ul>";
+  return html;
 }
 function renderNewsletter(md) {
   let html = "", inList = false, inSection = false, sectionsOpen = false;
@@ -255,35 +257,127 @@ function renderNewsletter(md) {
   html += "</div>";
   return html;
 }
-const EMPTY = '<p class="empty">No edition yet. Type your name, set your topics and run the presses.</p>';
 async function loadNewsletter() {
   const reader = $("reader").value.trim();
-  if (!reader) { $("paper").innerHTML = EMPTY; return; }
+  if (!reader) { $("paper").innerHTML = EMPTY; return false; }
   const r = await fetch("/api/newsletter?reader=" + encodeURIComponent(reader) + "&t=" + Date.now());
   $("paper").innerHTML = r.ok ? renderNewsletter(await r.text()) : EMPTY;
+  return r.ok;
 }
 loadNewsletter();
 
-// ---- Run ----
+// ---- Live edition: plain-language progress + each topic's section as soon as it's ready
+const KIND_WORDS = { news: "news", artist: "new music", research: "research papers" };
+const topicState = new Map();   // topic name -> {li, section}
+let started = 0, timer = null, doneCount = 0, total = 0;
+
+function stepFor(name) {
+  if (!topicState.has(name)) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="dot"></span><span><span class="t"></span><span class="s">Waiting to start…</span></span>`;
+    li.querySelector(".t").textContent = name;
+    $("steps").appendChild(li);
+    topicState.set(name, { li });
+  }
+  return topicState.get(name);
+}
+function setStep(name, text, state) {
+  const st = stepFor(name);
+  st.li.querySelector(".s").textContent = text;
+  st.li.querySelector(".dot").className = "dot" + (state ? " " + state : "");
+}
+function noteFor(ev) {
+  let note = `${ev.kind || "news"} · last ${ev.days} days`;
+  if (ev.widened) note += ` · nothing new in that window, so these come from ${ev.widened.source} in the last ${ev.widened.days} days`;
+  else if (!ev.kept && ev.searched && ev.searched.length) note += " · searched " + ev.searched.join("; ");
+  return note;
+}
+function liveSection(ev) {
+  let sections = $("paper").querySelector(".sections");
+  if (!sections) {
+    $("paper").innerHTML = `<h1>Today's edition</h1><div class="lede"><p>Topics appear here as soon as they're ready.</p></div><div class="sections"></div>`;
+    sections = $("paper").querySelector(".sections");
+  }
+  const sec = document.createElement("section");
+  const fc = ev.factcheck || {};
+  const checked = ev.kept
+    ? `<div class="checked">✓ All ${ev.kept} ${ev.kept === 1 ? "update was" : "updates were"} checked against ${ev.kept === 1 ? "its source" : "their sources"}${fc.overstated ? ` · ${fc.overstated} reworded to match` : ""}</div>`
+    : "";
+  sec.innerHTML = `<h2></h2><sub></sub>${renderBody(ev.markdown || "")}${checked}`;
+  sec.querySelector("h2").textContent = ev.topic;
+  sec.querySelector("sub").textContent = noteFor(ev);
+  sections.appendChild(sec);
+}
+function onProgress(ev) {
+  const n = ev.topic;
+  switch (ev.event) {
+    case "topic_start": setStep(n, "Starting…", "busy"); break;
+    case "planned": setStep(n, `Looking for ${KIND_WORDS[ev.kind] || "news"} from the last ${ev.days} days…`, "busy"); break;
+    case "searching": setStep(n, ev.source === "what you were already sent" ? "Checking what you've already seen…" : `Searching ${ev.source}…`, "busy"); break;
+    case "widening": setStep(n, "Nothing new yet, so searching further back…", "busy"); break;
+    case "writing": setStep(n, `Writing up ${ev.candidates} ${ev.candidates === 1 ? "story" : "stories"}…`, "busy"); break;
+    case "checking": setStep(n, `Fact-checking ${ev.bullets} ${ev.bullets === 1 ? "story" : "stories"} against their sources…`, "busy"); break;
+    case "topic_done":
+      doneCount++;
+      setStep(n, ev.error ? "Couldn't research this one today." : ev.kept ? `Done: ${ev.kept} checked ${ev.kept === 1 ? "update" : "updates"}` : "Done: nothing new right now", "done");
+      liveSection(ev);
+      updateStatus();
+      break;
+  }
+}
+function updateStatus() {
+  const secs = Math.round((Date.now() - started) / 1000);
+  const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  $("status").textContent = doneCount < total
+    ? `Working on your brief: ${doneCount} of ${total} ${total === 1 ? "topic" : "topics"} done · ${t}`
+    : `Finished in ${t}.`;
+}
+
+// ---- Technical log (hidden by default)
+const term = $("term");
+function lineClass(line) {
+  if (/^(===|\[result\]|\[handoff|\[planner\]|\[widen\])/.test(line)) return "h";
+  if (/\[error\]|Traceback|Error:/.test(line)) return "err";
+  if (/SUPPORTED|^Saved /.test(line)) return "ok";
+  if (/^\[(trace|memory|react)|^\s+\[span\]/.test(line)) return "dim";
+  return "";
+}
+function writeLine(line) {
+  const atBottom = term.scrollHeight - term.scrollTop - term.clientHeight < 40;
+  const span = document.createElement("span");
+  const cls = lineClass(line);
+  if (cls) span.className = cls;
+  span.textContent = line + "\n";
+  term.appendChild(span);
+  if (atBottom) term.scrollTop = term.scrollHeight;
+}
+
+// ---- Run
 $("run").onclick = async () => {
   const topics = readTopics();
   const readerName = $("reader").value.trim();
-  if (!readerName) { $("status").textContent = "Please type your name first."; $("reader").focus(); return; }
-  if (!topics.length) { $("status").textContent = "Add at least one topic."; return; }
+  if (!readerName) { alert("Please type your name first, so we remember what you've already seen."); $("reader").focus(); return; }
+  if (!topics.length) { alert("Type at least one topic."); document.querySelector(".topic .name").focus(); return; }
   try { localStorage.setItem("signalbrief-reader", readerName); } catch (e) {}
+
   $("run").disabled = true;
-  term.textContent = "";
-  const n = topics.length;
-  $("status").textContent = `Working on ${n} topic${n > 1 ? "s" : ""}. This takes about ${n * 2} minute${n * 2 > 1 ? "s" : ""}. Keep this tab open.`;
+  $("progress").hidden = false;
+  $("steps").innerHTML = ""; term.textContent = ""; topicState.clear();
+  $("paper").innerHTML = "";
+  total = topics.length; doneCount = 0; started = Date.now();
+  topics.forEach((t) => setStep(t.name, "Waiting to start…"));
+  updateStatus(); timer = setInterval(updateStatus, 1000);
+
   let saved = false;
   try {
     const res = await fetch("/api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reader: readerName, topics, no_memory_write: $("nomem").checked }),
     });
-    if (res.status === 409 || res.status === 400) {  // busy, or missing name/topics: not an error
+    if (res.status === 409 || res.status === 400) {   // busy, or missing name/topics: not an error
+      clearInterval(timer);
       $("status").textContent = await res.text();
-      term.innerHTML = '<span class="dim">Nothing ran.</span>';
+      $("steps").innerHTML = "";
       return;
     }
     if (!res.ok) throw new Error(await res.text());
@@ -294,15 +388,23 @@ $("run").onclick = async () => {
       if (done) break;
       buf += dec.decode(value, { stream: true });
       const lines = buf.split("\n"); buf = lines.pop();
-      for (const l of lines) { writeLine(l); if (l.startsWith("Saved newsletter to")) saved = true; }
+      for (const l of lines) {
+        if (l.startsWith("@@progress ")) {
+          try { onProgress(JSON.parse(l.slice(11))); } catch (e) { writeLine(l); }
+          continue;
+        }
+        writeLine(l);
+        if (l.startsWith("Saved newsletter to")) saved = true;
+      }
     }
     if (buf) writeLine(buf);
-    if (saved) { await loadNewsletter(); $("status").textContent = "Done. Today's edition is printed."; }
-    else $("status").textContent = "Something went wrong and no edition was printed. Please tell the SignalBrief team.";
+    if (saved) { await loadNewsletter(); updateStatus(); }
+    else $("status").textContent = "Something went wrong and the edition wasn't finished. Please tell the SignalBrief team.";
   } catch (e) {
     writeLine("[error] " + e.message);
     $("status").textContent = "Lost the connection. Check your internet and try again.";
   } finally {
+    clearInterval(timer);
     $("run").disabled = false;
   }
 };

@@ -55,23 +55,31 @@ def reader_slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
 
 
+EXAMPLES = ["quantum computing", "Kendrick Lamar", "new VST plugins", "MLB trades",
+            "Alzheimer's research", "indie game releases"]
+
+
 def clean_topics(raw: list) -> list[dict]:
-    """Keep only well-formed topics; clamp days so a typo can't blow up the search window."""
+    """Keep well-formed topics: a name plus optional notes (M4: the form has no kind or
+    day fields; the planner infers them). kind/days still pass through if a caller
+    sends them (advanced use); days are clamped so a typo can't blow up the window."""
     topics = []
     for t in raw:
         if not isinstance(t, dict):
             continue
-        name = str(t.get("name", "")).strip()
+        name = str(t.get("name", "")).strip()[:120]
         if not name:
             continue
-        kind = t.get("kind") if t.get("kind") in KINDS else "news"
-        try:
-            days = max(1, min(int(t.get("days", 3)), 60))
-        except (TypeError, ValueError):
-            days = 3
-        topics.append({"name": name, "kind": kind,
-                       "query": str(t.get("query") or name).strip(),
-                       "days": days, "why": str(t.get("why", "")).strip()})
+        notes = str(t.get("notes") or t.get("why") or "").strip()[:300]
+        topic = {"name": name, "query": str(t.get("query") or name).strip()[:120],
+                 "notes": notes, "why": notes}
+        if t.get("kind") in KINDS:
+            topic["kind"] = t["kind"]
+            try:
+                topic["days"] = max(1, min(int(t.get("days", 7)), 60))
+            except (TypeError, ValueError):
+                topic["days"] = 7
+        topics.append(topic)
     return topics[:MAX_TOPICS]
 
 
@@ -127,9 +135,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ("/", "/index.html"):
             self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         elif url.path == "/api/topics":
-            # example topics only; never hand out the owner's reader name
-            cfg = json.loads((HERE / "topics.json").read_text(encoding="utf-8"))
-            body = {"topics": clean_topics(cfg.get("topics", [])), "max_topics": MAX_TOPICS}
+            # M4 testing: preloaded topics confused testers, so the page gets clickable
+            # examples instead of a filled-in form
+            body = {"examples": EXAMPLES, "max_topics": MAX_TOPICS}
             self.send(200, json.dumps(body).encode(), "application/json")
         elif url.path == "/api/newsletter":
             slug = reader_slug(parse_qs(url.query).get("reader", [""])[0])
@@ -188,7 +196,10 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             # UTF-8 child output on Windows too (a pipe would otherwise default to cp1252)
-            env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+            # SIGNALBRIEF_PROGRESS: the pipeline prints '@@progress {...}' lines the page turns
+            # into plain-language status and shows each topic as soon as it's done
+            env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+                   "SIGNALBRIEF_PROGRESS": "1"}
             proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace", bufsize=1, env=env)
             try:
