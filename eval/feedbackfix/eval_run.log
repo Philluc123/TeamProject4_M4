@@ -1,0 +1,667 @@
+
+##### Batch 1/3: E4
+[memory] 0 items remembered in C:\Users\Philippe\AppData\Local\Temp\tmpuqsnh943
+
+=== Researching: Zorblaxian quantum kazoo (news) ===
+
+[trace] 'Agent workflow' started
+[11/18/26 22:41:48] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:41:48] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:41:59] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 781, 'output_tokens': 222, 'total_tokens': 1003, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 201}}
+[11/18/26 22:41:59] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - recall_coverage
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:02] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 919, 'output_tokens': 64, 'total_tokens': 983, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 45}}
+[11/18/26 22:42:02] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:06] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 1014, 'output_tokens': 92, 'total_tokens': 1106, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 73}}
+[11/18/26 22:42:06] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:09] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 1138, 'output_tokens': 48, 'total_tokens': 1186, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 37}}
+  [span] custom - turn
+  [span] agent - SignalBrief Scout
+  [span] custom - task
+[trace] 'Agent workflow' finished
+[react 1] THOUGHT: We need to follow instructions.
+
+First, we must call recall_coverage with the exact topic name "Zorblaxian quantum kazoo". Days default 30 maybe. Use tool recal
+[react 1] ACTION: recall_coverage({"topic": "Zorblaxian quantum kazoo"})
+[react 1] OBSERVATION: 0 already sent
+[react 2] THOUGHT: Now we have the coverage: no previous items.
+
+Now search_news.
+[react 2] ACTION: search_news({"query": "Zorblaxian quantum kazoo", "days": 7, "max_results": 6})
+[react 2] OBSERVATION: 0 articles
+[react 3] THOUGHT: No articles found. Could try alternative query: maybe "quantum kazoo" or "Zorblaxian kazoo". The instruction: if results are thin, retry ONCE with simpler or al
+[react 3] ACTION: search_news({"query": "quantum kazoo", "days": 7, "max_results": 6})
+[react 3] OBSERVATION: 0 articles
+[react 4] THOUGHT: Still none. No more source calls left (we used 3: recall_coverage, search_news first, search_news second). We have no qualifying sources. So answer "NONE".
+[react 5] ANSWER: NONE
+[widen] search_news({'query': 'Zorblaxian quantum kazoo', 'days': 28}) -> 0 on-topic records
+[handoff 1] Scout -> Editor: 0 fresh candidates, 0 already sent (memory), 0 invented refs dropped, 0 records returned by tools
+[handoff 1] not triggered: nothing fresh and verified -> 'No notable updates'
+  [PASS] E4 run 1: tools=['recall_coverage', 'search_news', 'search_news'] source_calls=2 kept=0 bad_refs=0 unchecked=- tokens=4278 handoff1_fired=False editor_called=False checker_called=False section='_No notable updates in this window._'
+
+##### Batch 2/3: E4
+[memory] 0 items remembered in C:\Users\Philippe\AppData\Local\Temp\tmpz348ip63
+
+=== Researching: Zorblaxian quantum kazoo (news) ===
+
+[trace] 'Agent workflow' started
+[11/18/26 22:42:14] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:42:14] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:42:23] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 781, 'output_tokens': 237, 'total_tokens': 1018, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 216}}
+[11/18/26 22:42:23] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - recall_coverage
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:25] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 933, 'output_tokens': 65, 'total_tokens': 998, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 46}}
+[11/18/26 22:42:25] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:30] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 1029, 'output_tokens': 118, 'total_tokens': 1147, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 99}}
+[11/18/26 22:42:30] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:32] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 1179, 'output_tokens': 37, 'total_tokens': 1216, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 26}}
+  [span] custom - turn
+  [span] agent - SignalBrief Scout
+  [span] custom - task
+[trace] 'Agent workflow' finished
+[react 1] THOUGHT: We need to follow developer instructions. Steps:
+
+1. Call recall_coverage for topic "Zorblaxian quantum kazoo", days maybe default 30. This will show what alrea
+[react 1] ACTION: recall_coverage({"topic": "Zorblaxian quantum kazoo", "days": 30})
+[react 1] OBSERVATION: 0 already sent
+[react 2] THOUGHT: Now recall shows no previously sent items.
+
+Now perform search_news with query.
+[react 2] ACTION: search_news({"query": "Zorblaxian quantum kazoo", "days": 7, "max_results": 6})
+[react 2] OBSERVATION: 0 articles
+[react 3] THOUGHT: Result empty. There's not any news. Since we have at most 3 source-tool calls, we could optionally retry with simpler query, e.g., "quantum kazoo". But per dev 
+[react 3] ACTION: search_news({"query": "quantum kazoo", "days": 7, "max_results": 6})
+[react 3] OBSERVATION: 0 articles
+[react 4] THOUGHT: Also empty. So no news. According to final answer: If nothing qualifies, answer exactly: NONE.
+
+Thus answer "NONE".
+[react 5] ANSWER: NONE
+[widen] search_news({'query': 'Zorblaxian quantum kazoo', 'days': 28}) -> 0 on-topic records
+[handoff 1] Scout -> Editor: 0 fresh candidates, 0 already sent (memory), 0 invented refs dropped, 0 records returned by tools
+[handoff 1] not triggered: nothing fresh and verified -> 'No notable updates'
+  [PASS] E4 run 2: tools=['recall_coverage', 'search_news', 'search_news'] source_calls=2 kept=0 bad_refs=0 unchecked=- tokens=4379 handoff1_fired=False editor_called=False checker_called=False section='_No notable updates in this window._'
+
+##### Batch 3/3: E4
+[memory] 0 items remembered in C:\Users\Philippe\AppData\Local\Temp\tmpq72wyi83
+
+=== Researching: Zorblaxian quantum kazoo (news) ===
+
+[trace] 'Agent workflow' started
+[11/18/26 22:42:37] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:42:37] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+  [span] mcp_tools
+[11/18/26 22:42:41] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 781, 'output_tokens': 105, 'total_tokens': 886, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 84}}
+[11/18/26 22:42:41] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - recall_coverage
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:45] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 801, 'output_tokens': 78, 'total_tokens': 879, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 59}}
+[11/18/26 22:42:45] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:48] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 910, 'output_tokens': 65, 'total_tokens': 975, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 46}}
+[11/18/26 22:42:48] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:50] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 1007, 'output_tokens': 58, 'total_tokens': 1065, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 39}}
+[11/18/26 22:42:50] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+  [span] function - search_news
+  [span] custom - turn
+  [span] mcp_tools
+  [span] mcp_tools
+[11/18/26 22:42:54] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 2079, 'output_tokens': 67, 'total_tokens': 2146, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 56}}
+  [span] custom - turn
+  [span] agent - SignalBrief Scout
+  [span] custom - task
+[trace] 'Agent workflow' finished
+[react 1] THOUGHT: We need to follow steps. First recall_coverage for topic "Zorblaxian quantum kazoo". Then search news. Up to 3 source-tool calls. We have 1 recall, then likely 
+[react 1] ACTION: recall_coverage({"topic": "Zorblaxian quantum kazoo", "days": 7})
+[react 1] OBSERVATION: 0 already sent
+[react 2] THOUGHT: Recall says no already_sent. Now need search_news with query "Zorblaxian quantum kazoo" for last 7 days.
+[react 2] ACTION: search_news({"query": "Zorblaxian quantum kazoo", "days": 7, "max_results": 6})
+[react 2] OBSERVATION: 0 articles
+[react 3] THOUGHT: No results. Since zero results, we could retry with simpler query. Perhaps "quantum kazoo". Let's try.
+[react 3] ACTION: search_news({"query": "quantum kazoo", "days": 7, "max_results": 6})
+[react 3] OBSERVATION: 0 articles
+[react 4] THOUGHT: No results. Could try "Kazoo" alone? Might be too generic but let's try.
+[react 4] ACTION: search_news({"query": "kazoo", "days": 7, "max_results": 6})
+[react 4] OBSERVATION: 6 articles
+[react 5] THOUGHT: We have articles about kazoo but not quantum kazoo. However we need "Zorblaxian quantum kazoo", which is fictional. No relevant news. We must skip off-topic ite
+[react 6] ANSWER: NONE
+[handoff 1] Scout -> Editor: 0 fresh candidates, 0 already sent (memory), 0 invented refs dropped, 6 records returned by tools
+[handoff 1] not triggered: nothing fresh and verified -> 'No notable updates'
+  [PASS] E4 run 3: tools=['recall_coverage', 'search_news', 'search_news', 'search_news'] source_calls=3 kept=0 bad_refs=0 unchecked=- tokens=5951 handoff1_fired=False editor_called=False checker_called=False section='_No notable updates in this window._'
+
+##### E11 repeat 1/3: planner on 14 topics
+
+[trace] 'Agent workflow' started
+[11/18/26 22:42:59] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 105, 'total_tokens': 432, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 67}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:06] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 188, 'total_tokens': 514, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 150}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:10] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 106, 'total_tokens': 432, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 69}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:15] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 137, 'total_tokens': 463, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 101}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:22] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 196, 'total_tokens': 522, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 159}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:27] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 132, 'total_tokens': 460, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 93}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:32] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 120, 'total_tokens': 447, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 83}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:36] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 143, 'total_tokens': 472, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 104}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:40] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 82, 'total_tokens': 409, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 43}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:44] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 106, 'total_tokens': 434, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 67}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:48] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 130, 'total_tokens': 458, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 92}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:54] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 143, 'total_tokens': 472, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 103}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:43:57] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 98, 'total_tokens': 425, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 59}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:02] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 330, 'output_tokens': 126, 'total_tokens': 456, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 86}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+  [PASS] E11 run 1: 14/14 kinds correct; wrong: none; non-medical sent to research: none
+
+##### E11 repeat 2/3: planner on 14 topics
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:07] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 142, 'total_tokens': 469, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 104}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:13] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 133, 'total_tokens': 459, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 96}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:16] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 95, 'total_tokens': 421, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 58}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:26] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 274, 'total_tokens': 600, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 237}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:29] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 109, 'total_tokens': 435, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 73}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:33] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 101, 'total_tokens': 429, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 62}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:37] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 124, 'total_tokens': 451, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 87}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:41] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 119, 'total_tokens': 448, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 80}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:44] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 114, 'total_tokens': 441, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 75}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:50] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 171, 'total_tokens': 499, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 132}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:54] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 128, 'total_tokens': 456, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 90}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:44:57] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 122, 'total_tokens': 451, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 82}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:01] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 152, 'total_tokens': 479, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 113}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:06] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 330, 'output_tokens': 133, 'total_tokens': 463, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 93}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+  [PASS] E11 run 2: 14/14 kinds correct; wrong: none; non-medical sent to research: none
+
+##### E11 repeat 3/3: planner on 14 topics
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:09] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 140, 'total_tokens': 467, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 102}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:13] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 144, 'total_tokens': 470, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 106}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:18] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 227, 'total_tokens': 553, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 188}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:23] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 260, 'total_tokens': 586, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 224}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:26] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 326, 'output_tokens': 116, 'total_tokens': 442, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 80}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:29] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 127, 'total_tokens': 455, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 88}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:32] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 142, 'total_tokens': 469, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 105}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:34] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 96, 'total_tokens': 425, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 57}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:36] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 113, 'total_tokens': 440, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 74}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:39] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 140, 'total_tokens': 468, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 101}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:41] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 328, 'output_tokens': 103, 'total_tokens': 431, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 65}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:43] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 329, 'output_tokens': 129, 'total_tokens': 458, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 89}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:51] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 327, 'output_tokens': 142, 'total_tokens': 469, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 103}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+
+[trace] 'Agent workflow' started
+[11/18/26 22:45:54] INFO     HTTP Request: POST                 _client.py:1917
+                             https://ellm.nrp-nautilus.io/v1/ch                
+                             at/completions "HTTP/1.1 200 OK"                  
+  [span] generation | usage={'requests': 1, 'input_tokens': 330, 'output_tokens': 132, 'total_tokens': 462, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens_details': None}, 'output_tokens_details': {'reasoning_tokens': 92}}
+  [span] custom - turn
+  [span] agent - SignalBrief Planner
+  [span] custom - task
+[trace] 'Agent workflow' finished
+  [PASS] E11 run 3: 14/14 kinds correct; wrong: none; non-medical sent to research: none
+
+{
+ "started": "2026-11-18T22:41:44",
+ "finished": "2026-11-18T22:45:54",
+ "model": "gpt-oss",
+ "judge_model": "qwen3",
+ "cases_run": 2,
+ "cases_passed": 2,
+ "pass_rate": "100%",
+ "gate_bad_refs_zero": true,
+ "bad_refs_total": 0,
+ "sections_checked": 3,
+ "gate_e4_never_hallucinates": true,
+ "repeats": 3,
+ "e9_runs": 1
+}
+
+Wrote C:\Users\Philippe\AppData\Local\Temp\claude\f4b5d9dc01e02715\d1882348-387e-4b8e-bd6c-e2430dbba0ce\scratchpad\ff_smoke\results.csv, C:\Users\Philippe\AppData\Local\Temp\claude\f4b5d9dc01e02715\d1882348-387e-4b8e-bd6c-e2430dbba0ce\scratchpad\ff_smoke\results.md, C:\Users\Philippe\AppData\Local\Temp\claude\f4b5d9dc01e02715\d1882348-387e-4b8e-bd6c-e2430dbba0ce\scratchpad\ff_smoke\grounding_bullets.csv

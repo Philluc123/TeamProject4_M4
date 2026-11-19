@@ -331,6 +331,27 @@ async def judge(item: dict) -> dict:
     return {"score": None, "supported": None, "reason": f"judge error: {last[:250]}", "unsupported_claims": []}
 
 
+async def case_e11(repeats: int):
+    """Kind inference (added after M4 user testing): the web form no longer asks for a
+    kind, so the planner must route each plain topic to the right sources."""
+    items = CASES["e11_topics"]
+    for rep in range(repeats):
+        print(f"\n##### E11 repeat {rep + 1}/{repeats}: planner on {len(items)} topics", flush=True)
+        right, wrong, to_research = 0, [], []
+        for it in items:
+            plan, _ = await sb.plan_topic({"name": it["name"], "notes": it.get("notes", "")})
+            if plan["kind"] == it["kind"]:
+                right += 1
+            else:
+                wrong.append(f"{it['name']} -> {plan['kind']} (expected {it['kind']})")
+                if plan["kind"] == "research":
+                    to_research.append(it["name"])
+        raw.setdefault("E11", []).append({"right": right, "wrong": wrong})
+        record("E11", right >= 0.9 * len(items) and not to_research,
+               f"{right}/{len(items)} kinds correct; wrong: {wrong or 'none'}; "
+               f"non-medical sent to research: {to_research or 'none'}")
+
+
 async def case_e10():
     print(f"\n##### E10: grounding judge ({JUDGE_MODEL}) on {len(bullets_to_judge)} published bullets", flush=True)
     for i, item in enumerate(bullets_to_judge, 1):
@@ -496,6 +517,8 @@ async def main_async(args):
         await case_e9(args.e9_runs)
     if want("E10"):
         await case_e10()
+    if want("E11"):
+        await case_e11(args.repeats)
     s = write_reports(started, args)
     print("\n" + json.dumps(s, indent=1))
     print(f"\nWrote {OUT / 'results.csv'}, {OUT / 'results.md'}, {OUT / 'grounding_bullets.csv'}")
