@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Callable, Literal
 
@@ -51,6 +52,7 @@ class ToolBudget:
     memory_calls: int = 0
     kind: str | None = None          # topic kind; None = every source tool allowed
     calls: list[str] = field(default_factory=list)
+    label: str = ""                  # topic name, for progress messages
 
     def allows(self, tool_name: str) -> bool:
         if tool_name in SOURCE_TOOLS:
@@ -82,6 +84,90 @@ def budget_tool_filter(filter_context, tool) -> bool:
     if isinstance(budget, ToolBudget):
         return budget.allows(tool.name)
     return True
+
+
+# ---------------------------------------------------------------- topic plan + widening
+# M4 user testing: all 5 testers were confused by the kind and day-range fields, so the
+# web form is now a topic box plus optional notes, and a planner infers the plan.
+DEFAULT_DAYS = {"news": 7, "artist": 30, "research": 14}
+SOURCE_LABELS = {"search_news": "news", "search_research_papers": "research papers (PubMed)",
+                 "get_artist_releases": "music releases (MusicBrainz)"}
+STOPWORDS = {"the", "and", "for", "with", "news", "latest", "new", "update", "updates",
+             "about", "from", "this", "that", "what", "into", "your", "their"}
+
+
+def default_plan(topic: dict) -> dict:
+    """Plan used when the topic gives no kind and the planner can't run: a news search."""
+    kind = topic.get("kind") if topic.get("kind") in DEFAULT_DAYS else "news"
+    return {"kind": kind, "query": (topic.get("query") or topic["name"]).strip(),
+            "days": int(topic.get("days") or DEFAULT_DAYS[kind])}
+
+
+MAX_TOPICS = 10
+def load_topics(path: Path) -> list[dict]:
+    """Load and validate the user's topic list (max 10 topics)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    topics = data["topics"] if isinstance(data, dict) else data
+    if not topics:
+        raise ValueError("topics file has no topics")
+    if len(topics) > MAX_TOPICS:
+        print(f"[warn] {len(topics)} topics given; SignalBrief keeps the first {MAX_TOPICS}.")
+        topics = topics[:MAX_TOPICS]
+    for t in topics:
+        t.setdefault("query", t["name"])
+        # kind and days are optional (advanced): with no kind, the planner infers both
+        if t.get("kind") in DEFAULT_DAYS:
+            t.setdefault("days", DEFAULT_DAYS[t["kind"]])
+        else:
+            t.pop("kind", None)
+    return topics
+
+
+def widen_plan(topic: dict) -> list[tuple[str, dict]]:
+    """Searches to try, in order, when the Scout's tools returned nothing at all.
+
+    Wider window first, then the other source that fits, then the plain topic name.
+    """
+    kind, name = topic.get("kind", "news"), topic["name"]
+    query, days = topic.get("query") or name, int(topic.get("days") or 7)
+    wide = min(30, max(days * 4, 14))
+    plan: list[tuple[str, dict]] = []
+    if kind == "research":
+        plan.append(("search_research_papers", {"query": query, "days": 60}))
+    if kind == "artist":
+        plan.append(("get_artist_releases", {"artist": name, "days": 120}))
+    plan.append(("search_news", {"query": query, "days": wide}))
+    if name.strip().lower() != query.strip().lower():
+        plan.append(("search_news", {"query": name, "days": wide}))
+    return plan
+
+
+def significant_terms(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return list(dict.fromkeys(w for w in words if len(w) >= 3 and w not in STOPWORDS))
+
+
+def relevant_to(topic: dict, title: str) -> bool:
+    """Widened results skip the Scout's judgment, so code checks them: the title must
+    share at least two of the topic's terms (or its only term), matched on the first
+    5 letters so 'computers' matches 'computer'. Keeps a nonsense topic (E4) empty."""
+    terms = significant_terms(f"{topic['name']} {topic.get('query', '')}")
+    if not terms:
+        return False
+    stems = {w[:5] for w in significant_terms(title)}
+    hits = sum(t[:5] in stems for t in terms)
+    return hits >= min(2, len(terms))
+
+
+def describe_searches(calls: list[tuple[str, dict]]) -> list[str]:
+    """['news, last 7 days', 'news, last 30 days'] from (tool, args) pairs, deduplicated."""
+    out = []
+    for tool, args in calls:
+        if tool in SOURCE_LABELS:
+            label = f"{SOURCE_LABELS[tool]}, last {args.get('days', '?')} days"
+            if label not in out:
+                out.append(label)
+    return out
 
 
 # ---------------------------------------------------------------- ReAct trace

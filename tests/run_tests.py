@@ -256,6 +256,46 @@ def test_o11_kind_filter():
     check("O11", ok, "kind filter: news -> news only; artist -> artist + news; research -> PubMed first, then news")
 
 
+def test_o12_widened_search():
+    """M4 feedback: widen only with on-topic results; a nonsense topic stays empty."""
+    from pipeline import describe_searches, relevant_to, widen_plan
+    quantum = {"name": "quantum computers", "query": "quantum computers", "kind": "news", "days": 7}
+    nonsense = {"name": "Zorblaxian quantum kazoo", "query": "Zorblaxian quantum kazoo", "kind": "news", "days": 7}
+    research = {"name": "Alzheimer's research", "query": "Alzheimer disease trial", "kind": "research", "days": 14}
+    plan_r = widen_plan(research)
+    checks = {
+        "on_topic": relevant_to(quantum, "IBM unveils a new quantum computer with 1,000 qubits"),
+        "off_topic": not relevant_to(quantum, "Stock market rallies on tech earnings"),
+        "nonsense_one_word": not relevant_to(nonsense, "Quantum sensors reach new precision"),
+        "research_plan": [t for t, _ in plan_r] == ["search_research_papers", "search_news", "search_news"]
+                         and plan_r[0][1]["days"] == 60,
+        "news_window": widen_plan(quantum) == [("search_news", {"query": "quantum computers", "days": 28})],
+        "searched": describe_searches([("recall_coverage", {}), ("search_news", {"days": 7}),
+                                       ("search_news", {"days": 7}), ("search_news", {"days": 28})])
+                    == ["news, last 7 days", "news, last 28 days"],
+    }
+    print("  O12:", checks)
+    check("O12", all(checks.values()), "widened search: right order and window; only on-topic titles; nonsense stays empty")
+
+
+def test_o13_topic_defaults():
+    """M4 feedback: the web form sends only a topic (+ notes); kind/days become optional."""
+    from pipeline import DEFAULT_DAYS, default_plan
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "t.json"
+        p.write_text(json.dumps({"topics": [{"name": "quantum computers"},
+                                            {"name": "SZA", "kind": "artist"},
+                                            {"name": "x", "kind": "weird", "days": 5}]}), encoding="utf-8")
+        from pipeline import load_topics
+        loaded = load_topics(p)
+    ok = ("kind" not in loaded[0] and loaded[0]["query"] == "quantum computers"
+          and loaded[1]["kind"] == "artist" and loaded[1]["days"] == DEFAULT_DAYS["artist"]
+          and "kind" not in loaded[2]
+          and default_plan({"name": "anything"}) == {"kind": "news", "query": "anything", "days": 7})
+    print("  O13:", loaded, default_plan({"name": "anything"}))
+    check("O13", ok, "no kind -> planner decides (fallback: news, 7 days); a valid kind keeps its default window")
+
+
 def test_o9_react_trace():
     wrapped = json.dumps({"type": "text", "text": json.dumps({"articles": [{}, {}]})})
     steps = [("thought", "Check memory first."),
@@ -382,7 +422,8 @@ def main():
     for test in (test_o1_news_parser, test_o2_music_parser, test_o3_pubmed_parser,
                  test_o4_guardrail, test_o5_memory, test_o6_handoff_packet,
                  test_o7_factcheck, test_o8_budget, test_o9_react_trace,
-                 test_o10_verdict_consistency, test_o11_kind_filter):
+                 test_o10_verdict_consistency, test_o11_kind_filter,
+                 test_o12_widened_search, test_o13_topic_defaults):
         test()
     if args.live or args.case:
         print("\nLive test cases (3-agent pipeline, real tools + NRP model)")
