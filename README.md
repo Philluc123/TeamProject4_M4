@@ -4,7 +4,7 @@
 
 **SignalBrief** is a personal daily newsletter. You give it up to 10 topics (new VST plugins, an artist's new music, cancer research, …). For each topic, three agents research, write and fact-check a short section, and **every bullet links to the source it came from**. A memory of what you were already sent keeps yesterday's news out of today's brief.
 
-> CEN 4930 AI Agent Studio · Team Project 4 · Milestone 4. **Evaluation results file: [`eval/Testing Results_1.1.csv`](eval/Testing%20Results_1.1.csv)** (all 10 cases, pass rate 7/10, failure analysis). Agent improvements since M3: [CHANGES (M3 → M4)](#changes-m3--m4), including the fixes made after user testing (scope-down to a topic box plus notes). The user testing report and pivot decision are in the PDF report.
+> CEN 4930 AI Agent Studio · Team Project 4 · Milestone 4. **Evaluation results file: [`eval/Testing Results_1.1.csv`](eval/Testing%20Results_1.1.csv)** (all 10 cases, pass rate 7/10, failure analysis). Agent improvements since M3: [CHANGES (M3 → M4)](#changes-m3--m4), including the fixes made after user testing (scope-down to a topic box plus notes). The user testing report and pivot decision are in the PDF report; Paul's notes from Sessions 1–3 are in [`sessions_1-3_paul.md`](sessions_1-3_paul.md).
 
 ## What it does right now
 
@@ -30,6 +30,7 @@ The console shows the ReAct steps (`[react n] THOUGHT / ACTION / OBSERVATION`), 
 - Email delivery and a daily schedule. The newsletter is a Markdown file, console output, or the web page.
 - Reading full article text. The agents see headlines and metadata only.
 - Reader feedback ("more/less like this") and per-reader preferences in memory.
+- Asked for in user testing but not built: splitting one free-text sentence into several topics (Session 1), pictures from the sources (Session 1), and delivery by daily text or email (Sessions 3 and 5).
 
 ## Setup
 
@@ -115,7 +116,7 @@ pipeline.apply_verdicts ──► citations.verify_and_link ──► newsletter
 ```bash
 python tests/run_tests.py             # O1–O13: offline (no key; O5 needs the one-time embedding model)
 python tests/run_tests.py --live      # + L1–L6: 3-agent pipeline, real tools + NRP model (~10 min)
-python tests/run_eval.py              # M4 evaluation E1–E10 (~1 hour; results to eval/latest/)
+python tests/run_eval.py              # M4 evaluation E1–E11 (~1 hour; results to eval/latest/)
 python tests/run_eval.py --only E4 E6 # selected evaluation cases
 ```
 
@@ -143,14 +144,14 @@ python tests/run_eval.py --only E4 E6 # selected evaluation cases
 - **The Editor still adds small details.** In the baseline the critic rated 53% of 108 bullets fully supported by their headline; most failures were one added descriptor ("synth", "T-cell"). Changes 3 and 4 below target this; their effect on the grounding score has not been measured yet.
 - **gpt-oss doesn't always follow its prompt.** It broke the Scout's kind-to-tool rule and the Editor's single-study rule even though both were in the prompts. Tool choice is now enforced in code; wording rules can only be checked.
 - **Cost and speed vary by day.** A 10-topic edition used 123K–139K tokens (budget 120K) and took 4.4–21.8 minutes in the baseline, depending on NRP's speed. Topics now run 3 at a time, but most of the wait is the model writing and fact-checking, so a slow NRP day is still slow. Each source server makes one call at a time (MusicBrainz allows 1 request/second; Google News rate-limits quick follow-up searches).
-- **The planner can pick the wrong kind.** It got 14/14 test topics right in 3 runs (E11), but a topic that straddles kinds (e.g. a health-tech company) could go to the wrong sources. Topics in `topics.json` can still set `kind` explicitly.
+- **The planner can pick the wrong kind.** It got 17/17 test topics right in 3 runs (E11), but a topic that straddles kinds (e.g. a health-tech company) could go to the wrong sources. It first sent "new music" to the artist source (which matched an ensemble called Collage New Music) until a rule made music topics with no named artist go to news. Topics in `topics.json` can still set `kind` explicitly.
 - **The Scout still sometimes ends with no answer** once its tool budget is spent; one retry without tools recovers it (6 retries in 27 baseline topic runs, 7 in 27 after the changes).
 - **Cloud hosting blocks two sources.** From Google Cloud Run, Google News returned HTTP 503 and MusicBrainz dropped connections, so news and artist topics come back empty on a cloud host; PubMed works. Run locally (or behind a tunnel) for full coverage.
 - **The fact-checker only sees headlines,** and is the same model as the Editor; the independent critic is used in evaluation only. Same-story matching uses a 0.35 cosine threshold tuned on a handful of headlines. Google News links are redirects.
 
 ## CHANGES (M3 → M4)
 
-All changes are on branch `feat/updates1.2` (and `906feb1` on `main`), committed after the M3 submission (last M3 commit `10551ee`, 28 Oct 2026).
+Changes 1–5 and the tooling below were made on branch `feat/updates1.2` and merged into `main` (PR #1); changes 6–9 are on branch `feedbackfix`. All were committed after the M3 submission (last M3 commit `10551ee`, 28 Oct 2026).
 
 **How impact was measured.** *Before* = the M4 baseline: the full E1–E10 suite on the unchanged M3 agent (17–18 Nov, `eval/baseline/`). *After* = a rerun of E1–E8 (26 runs, 27 topic sections) with all five agent changes applied (18 Nov, `eval/after_1.2/eval_run.log`), compared with the same 26 baseline runs. E9, E10 and the human framing check were not rerun after the changes, so effects that only show there are marked "not measured". News changes daily, so small differences between runs are noise.
 
@@ -168,11 +169,13 @@ All changes are on branch `feat/updates1.2` (and `906feb1` on `main`), committed
 
 ### Changes after user testing (branch `feedbackfix`)
 
-Made after the five M4 user-testing sessions, for the scope-down decision in the report: the form becomes a topic box plus notes, a real topic should never come back empty because of a narrow window or source, and the wait should be shorter and visible. Measured on 18 Nov with E4, the new E11 and the offline tests; the full suite was not rerun on this branch (`eval/feedbackfix/`).
+Made after the five M4 user-testing sessions, for the scope-down decision in the report: the form becomes a topic box plus notes, a real topic should never come back empty because of a narrow window or source, and the wait should be shorter and visible. Code: `5d14f33` (planner, widened search, parallel topics, progress events), `5a40422` (web UI), `abf79ea` (E11), plus the "new music" planner rule. Measured on 18–19 Nov with E4, the new E11 and the offline tests; the full suite was not rerun on this branch (`eval/feedbackfix/`).
+
+**Build check (30 Nov):** all Python files compile; offline tests pass 13/13; the page script passes a syntax check; a live 2-topic run through the web app ("new music", and "Nvidia" with the note "Jensen Huang") finished in 4:36 with no errors. The planner sent both to news, each topic streamed its progress and appeared when done, and each published 4 cited bullets (4 supported; 4 overstated, then reworded by the fact-checker, which the page reports as "reworded to match").
 
 | # | Change | Why (user testing) | Effect measured |
 |---|---|---|---|
-| 6 | **Topic box plus notes; a planner infers kind, query and window.** The web form drops the kind and day-range fields and the preloaded topics; example topics are one click away. `kind`/`days` stay optional in `topics.json`. New eval case **E11** and offline test O13. | All 5 testers were confused by setup; 4 asked for one text box. Donald put "quantum computers" under Research (PubMed only) and got nothing at 3 and 31 days. | **E11: 14/14 topics routed correctly in 3 of 3 runs** (all five testers' topics plus the eval topics); no non-medical topic sent to PubMed. "quantum computers" as a plain topic now returns 4 cited bullets from news (`eval/feedbackfix/sample_newsletter_planner.md`). |
+| 6 | **Topic box plus notes; a planner infers kind, query and window.** The web form drops the kind and day-range fields and the preloaded topics; example topics are one click away. `kind`/`days` stay optional in `topics.json`. New eval case **E11** and offline test O13. | All 5 testers were confused by setup; 3 asked for one text box (Sessions 1, 4 and 5). Donald put "quantum computers" under Research (PubMed only) and got nothing at 3 and 31 days. | **E11: 17/17 topics routed correctly in 3 of 3 runs** (every topic the five testers typed, plus the eval topics); no non-medical topic sent to PubMed. Adding Frankie's topics found one miss: "new music" went to the artist source in 3 of 3 runs until the planner was told that music topics with no named artist are news. "quantum computers" as a plain topic now returns 4 cited bullets from news (`eval/feedbackfix/sample_newsletter_planner.md`). |
 | 7 | **Widened search when the tools return nothing:** wider window, then the other fitting source, then the plain topic name; only titles sharing the topic's words are kept. The newsletter says what was searched. Offline test O12. | Donald's empty run; testers trust "No notable updates" only when it's true. | **E4 still 3/3:** the nonsense topic returns nothing after the wider search too. Empty sections now list what was searched (e.g. "news, last 7 days; news, last 28 days"). |
 | 8 | **Topics run in parallel (3 at a time)**; each source server still makes one call at a time. `--parallel` option. | 4 of 5 testers noticed the wait. | Search phases overlap: in a 3-topic test all source calls finished within about 30 seconds of each other. Total time is still dominated by NRP model speed; E9 was not rerun, so the wall-time effect is not measured. |
 | 9 | **Plain-language progress and early results** in the web UI: per-topic status ("Fact-checking 3 stories against their sources…"), a timer, each topic shown when done with "checked against their sources", technical log folded away, bigger source links. | The wait felt broken (4 of 5); Frankie never noticed the fact-checking. | Not an evaluation case; checked end to end on a 2-topic run (first topic shown at 1:49, full edition at 3:07). |

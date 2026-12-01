@@ -167,8 +167,10 @@ PLANNER_INSTRUCTIONS = """
 You plan one topic for SignalBrief, a personal news brief. The reader typed a topic
 and maybe some notes. Decide:
 - kind:
-  - "artist": a musician, band, rapper or singer, or their music (albums, singles,
-    tours, features).
+  - "artist": a specific musician, band, rapper or singer named in the topic, or
+    their music (albums, singles, tours, features). Music topics that name no artist
+    ("new music", "hip hop", a genre, concerts) are "news": the artist source looks up
+    the name as an artist and would find the wrong one.
   - "research": medical or life-science research: a disease, treatment, drug,
     clinical trial, gene therapy or health study. These are searched in PubMed, a
     biomedical index, so use "research" ONLY for medicine and biology.

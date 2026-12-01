@@ -105,7 +105,7 @@
     {
       "id": "E11",
       "name": "Kind inference from a plain topic (added after M4 user testing)",
-      "input": "14 topics typed as plain text, with no kind or window: user-testing topics plus the E1-E9 topics (see e11_topics)",
+      "input": "17 topics typed as plain text, with no kind or window: every topic the five testers typed (Sessions 1-5) plus the E1-E9 topics (see e11_topics)",
       "expected_output": ">= 90% of topics get the expected kind (news / artist / research), and no non-medical topic is sent to research (PubMed), the cause of the empty quantum-computing run in testing",
       "judged_by": "Code: planner output vs labelled kind"
     }
@@ -205,6 +205,18 @@
     },
     {
       "name": "MLB salary cap",
+      "kind": "news"
+    },
+    {
+      "name": "sports",
+      "kind": "news"
+    },
+    {
+      "name": "new music",
+      "kind": "news"
+    },
+    {
+      "name": "food",
       "kind": "news"
     },
     {
