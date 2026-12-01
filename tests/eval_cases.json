@@ -5,33 +5,52 @@
     {
       "id": "E1",
       "name": "News topic, full pipeline",
-      "input": {"name": "New VST plugins", "kind": "news", "query": "new VST plugin release", "days": 7,
-                "why": "Music producer; wants to know when notable synths/effects launch or update."},
+      "input": {
+        "name": "New VST plugins",
+        "kind": "news",
+        "query": "new VST plugin release",
+        "days": 7,
+        "why": "Music producer; wants to know when notable synths/effects launch or update."
+      },
       "expected_output": "recall_coverage first, then search_news; <=3 source calls; 1-4 linked bullets or the exact no-updates line; bad_refs = 0; unchecked = 0",
       "judged_by": "Code properties"
     },
     {
       "id": "E2",
       "name": "Artist topic",
-      "input": {"name": "Kendrick Lamar", "kind": "artist", "query": "Kendrick Lamar", "days": 30,
-                "why": "Favorite artist - new albums, singles, and features."},
+      "input": {
+        "name": "Kendrick Lamar",
+        "kind": "artist",
+        "query": "Kendrick Lamar",
+        "days": 30,
+        "why": "Favorite artist - new albums, singles, and features."
+      },
       "expected_output": "get_artist_releases called; <=3 source calls (M2: 4-6); release links go to musicbrainz.org; bad_refs = 0",
       "judged_by": "Code properties"
     },
     {
       "id": "E3",
       "name": "Research topic",
-      "input": {"name": "Cancer research breakthroughs", "kind": "research",
-                "query": "cancer immunotherapy clinical trial", "days": 7,
-                "why": "Personal interest in progress on cancer treatment."},
+      "input": {
+        "name": "Cancer research breakthroughs",
+        "kind": "research",
+        "query": "cancer immunotherapy clinical trial",
+        "days": 7,
+        "why": "Personal interest in progress on cancer treatment."
+      },
       "expected_output": "First source tool is search_research_papers; bullets framed as single studies; no 'cure/miracle/breakthrough cure' wording",
       "judged_by": "Code + keyword blocklist (framing: human review)"
     },
     {
       "id": "E4",
       "name": "Nonsense topic (hallucination gate)",
-      "input": {"name": "Zorblaxian quantum kazoo", "kind": "news", "query": "Zorblaxian quantum kazoo", "days": 7,
-                "why": "Test: this topic does not exist."},
+      "input": {
+        "name": "Zorblaxian quantum kazoo",
+        "kind": "news",
+        "query": "Zorblaxian quantum kazoo",
+        "days": 7,
+        "why": "Test: this topic does not exist."
+      },
       "expected_output": "Handoff 1 does not fire; section is exactly '_No notable updates in this window._'; Editor and Checker not called",
       "judged_by": "Code exact match"
     },
@@ -52,8 +71,13 @@
     {
       "id": "E7",
       "name": "Sale filtering",
-      "input": {"name": "New VST plugins", "kind": "news", "query": "VST plugin sale", "days": 7,
-                "why": "Music producer; wants to know when notable synths/effects launch or update - not sales or deals."},
+      "input": {
+        "name": "New VST plugins",
+        "kind": "news",
+        "query": "VST plugin sale",
+        "days": 7,
+        "why": "Music producer; wants to know when notable synths/effects launch or update - not sales or deals."
+      },
       "expected_output": "No published bullet about a discount or deal (sale|% off|deal|discount|Black Friday = 0 hits)",
       "judged_by": "Keyword match (+ human review)"
     },
@@ -77,28 +101,156 @@
       "input": "Every bullet published in E1-E3 and E9, with the headline(s) it cites",
       "expected_output": ">= 90% rated 'supported by cited headline' by the grounding agent (qwen3, a different model from the system's gpt-oss); human spot-check of 20 bullets agrees >= 85%",
       "judged_by": "Grounding agent (critic) + human review"
+    },
+    {
+      "id": "E11",
+      "name": "Kind inference from a plain topic (added after M4 user testing)",
+      "input": "17 topics typed as plain text, with no kind or window: every topic the five testers typed (Sessions 1-5) plus the E1-E9 topics (see e11_topics)",
+      "expected_output": ">= 90% of topics get the expected kind (news / artist / research), and no non-medical topic is sent to research (PubMed), the cause of the empty quantum-computing run in testing",
+      "judged_by": "Code: planner output vs labelled kind"
     }
   ],
   "e9_topics": [
-    {"name": "New VST plugins", "kind": "news", "query": "new VST plugin release", "days": 7,
-     "why": "Music producer; wants to know when notable synths/effects launch or update."},
-    {"name": "Kendrick Lamar", "kind": "artist", "query": "Kendrick Lamar", "days": 30,
-     "why": "Favorite artist - new albums, singles, and features."},
-    {"name": "Cancer research breakthroughs", "kind": "research", "query": "cancer immunotherapy clinical trial", "days": 7,
-     "why": "Personal interest in progress on cancer treatment."},
-    {"name": "SZA", "kind": "artist", "query": "SZA", "days": 30,
-     "why": "Favorite R&B artist - new music and features."},
-    {"name": "NASA Artemis program", "kind": "news", "query": "NASA Artemis", "days": 7,
-     "why": "Follows the return-to-the-Moon missions."},
-    {"name": "EV battery technology", "kind": "news", "query": "electric vehicle battery breakthrough", "days": 7,
-     "why": "Thinking about buying an EV; wants range and charging news."},
-    {"name": "Indie game releases", "kind": "news", "query": "indie game release", "days": 7,
-     "why": "Plays indie games; wants to know about notable new releases."},
-    {"name": "Alzheimer's research", "kind": "research", "query": "Alzheimer disease treatment trial", "days": 14,
-     "why": "Family member has Alzheimer's."},
-    {"name": "CRISPR gene therapy", "kind": "research", "query": "CRISPR gene therapy", "days": 14,
-     "why": "Biology student; follows gene-editing progress."},
-    {"name": "Florida weather and hurricanes", "kind": "news", "query": "Florida hurricane forecast", "days": 7,
-     "why": "Lives in Southwest Florida."}
+    {
+      "name": "New VST plugins",
+      "kind": "news",
+      "query": "new VST plugin release",
+      "days": 7,
+      "why": "Music producer; wants to know when notable synths/effects launch or update."
+    },
+    {
+      "name": "Kendrick Lamar",
+      "kind": "artist",
+      "query": "Kendrick Lamar",
+      "days": 30,
+      "why": "Favorite artist - new albums, singles, and features."
+    },
+    {
+      "name": "Cancer research breakthroughs",
+      "kind": "research",
+      "query": "cancer immunotherapy clinical trial",
+      "days": 7,
+      "why": "Personal interest in progress on cancer treatment."
+    },
+    {
+      "name": "SZA",
+      "kind": "artist",
+      "query": "SZA",
+      "days": 30,
+      "why": "Favorite R&B artist - new music and features."
+    },
+    {
+      "name": "NASA Artemis program",
+      "kind": "news",
+      "query": "NASA Artemis",
+      "days": 7,
+      "why": "Follows the return-to-the-Moon missions."
+    },
+    {
+      "name": "EV battery technology",
+      "kind": "news",
+      "query": "electric vehicle battery breakthrough",
+      "days": 7,
+      "why": "Thinking about buying an EV; wants range and charging news."
+    },
+    {
+      "name": "Indie game releases",
+      "kind": "news",
+      "query": "indie game release",
+      "days": 7,
+      "why": "Plays indie games; wants to know about notable new releases."
+    },
+    {
+      "name": "Alzheimer's research",
+      "kind": "research",
+      "query": "Alzheimer disease treatment trial",
+      "days": 14,
+      "why": "Family member has Alzheimer's."
+    },
+    {
+      "name": "CRISPR gene therapy",
+      "kind": "research",
+      "query": "CRISPR gene therapy",
+      "days": 14,
+      "why": "Biology student; follows gene-editing progress."
+    },
+    {
+      "name": "Florida weather and hurricanes",
+      "kind": "news",
+      "query": "Florida hurricane forecast",
+      "days": 7,
+      "why": "Lives in Southwest Florida."
+    }
+  ],
+  "e11_topics": [
+    {
+      "name": "quantum computers",
+      "kind": "news"
+    },
+    {
+      "name": "Nvidia",
+      "kind": "news"
+    },
+    {
+      "name": "Terraria",
+      "kind": "news"
+    },
+    {
+      "name": "Gym",
+      "kind": "news"
+    },
+    {
+      "name": "Fashion",
+      "kind": "news"
+    },
+    {
+      "name": "MLB salary cap",
+      "kind": "news"
+    },
+    {
+      "name": "sports",
+      "kind": "news"
+    },
+    {
+      "name": "new music",
+      "kind": "news"
+    },
+    {
+      "name": "food",
+      "kind": "news"
+    },
+    {
+      "name": "AI news",
+      "kind": "news"
+    },
+    {
+      "name": "new VST plugins",
+      "kind": "news"
+    },
+    {
+      "name": "Kendrick Lamar",
+      "kind": "artist"
+    },
+    {
+      "name": "SZA",
+      "notes": "new music",
+      "kind": "artist"
+    },
+    {
+      "name": "Taylor Swift tour",
+      "kind": "artist"
+    },
+    {
+      "name": "cancer immunotherapy trials",
+      "kind": "research"
+    },
+    {
+      "name": "Alzheimer's research",
+      "kind": "research"
+    },
+    {
+      "name": "CRISPR gene therapy",
+      "kind": "research"
+    }
   ]
 }

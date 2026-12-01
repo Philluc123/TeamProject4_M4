@@ -1,5 +1,5 @@
 """
-SignalBrief - a personal daily newsletter, multi-agent (Team Project 4, M3)
+SignalBrief - a personal daily newsletter, multi-agent (Team Project 4, M4)
 ===========================================================================
 Reads up to 10 topics a user cares about (topics.json) and, for each topic,
 runs three agents with two explicit, code-built handoffs:
@@ -33,7 +33,11 @@ import os
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from typing import Literal
 
+from pydantic import BaseModel, Field
+
+import news_mcp_server as source_tools  # direct calls for the widened search (no model)
 from agents import (
     Agent,
     ModelSettings,
@@ -53,17 +57,24 @@ from citations import REF_PATTERN, sources_from_tool_outputs, verify_and_link
 from memory_store import DEFAULT_PATH as DEFAULT_MEMORY_DIR
 from memory_store import CoverageMemory
 from pipeline import (
+    DEFAULT_DAYS,
+    SOURCE_LABELS,
     FactCheckReport,
     ToolBudget,
     apply_verdicts,
     budget_tool_filter,
     build_factcheck_request,
     build_research_packet,
+    default_plan,
+    describe_searches,
     editor_input,
     effective_verdict,
     handoff_to_editor,
+    load_topics,
     react_trace,
+    relevant_to,
     split_bullets,
+    widen_plan,
 )
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -81,6 +92,16 @@ load_dotenv(HERE / ".env")
 load_dotenv()
 
 MODEL = os.getenv("SIGNALBRIEF_MODEL", "gpt-oss")
+# Topics researched at the same time. M4 testers: 4 of 5 noticed the wait. Source tool
+# calls still run one at a time inside each MCP server, so the free APIs' limits hold.
+PARALLEL = int(os.getenv("SIGNALBRIEF_PARALLEL", "3"))
+PROGRESS = os.getenv("SIGNALBRIEF_PROGRESS") == "1"   # set by web_app.py
+
+
+def progress(event: str, **data) -> None:
+    """One machine-readable status line for the web UI ('@@progress {...}')."""
+    if PROGRESS:
+        print("@@progress " + json.dumps({"event": event, **data}, ensure_ascii=False), flush=True)
 
 if not os.getenv("NRP_API_KEY") or os.getenv("NRP_API_KEY") == "your-nrp-token-here":
     sys.exit("NRP_API_KEY not found. Create a file named .env in this folder "
@@ -131,6 +152,63 @@ class BudgetHooks(RunHooks):
     async def on_tool_start(self, context, agent, tool):
         if isinstance(context.context, ToolBudget):
             context.context.record(tool.name)
+            progress("searching", topic=context.context.label,
+                     source=SOURCE_LABELS.get(tool.name, "what you were already sent"))
+
+
+class TopicPlan(BaseModel):
+    """What the planner infers from a topic box + notes (M4: replaces the kind/day fields)."""
+    kind: Literal["news", "artist", "research"]
+    query: str = Field(description="short search query, 2 to 6 words")
+    days: int = Field(ge=1, le=60, description="how many days back to look")
+
+
+PLANNER_INSTRUCTIONS = """
+You plan one topic for SignalBrief, a personal news brief. The reader typed a topic
+and maybe some notes. Decide:
+- kind:
+  - "artist": a specific musician, band, rapper or singer named in the topic, or
+    their music (albums, singles, tours, features). Music topics that name no artist
+    ("new music", "hip hop", a genre, concerts) are "news": the artist source looks up
+    the name as an artist and would find the wrong one.
+  - "research": medical or life-science research: a disease, treatment, drug,
+    clinical trial, gene therapy or health study. These are searched in PubMed, a
+    biomedical index, so use "research" ONLY for medicine and biology.
+  - "news": everything else, including technology and physical sciences (quantum
+    computing, AI, chips, space), games, sports, companies, products, culture and
+    politics. When unsure, choose "news".
+- query: a short search query (2 to 6 words) built from the topic and notes. Keep
+  names exactly as typed. Do not add a year unless the reader did.
+- days: how far back to look: 7 for news, 30 for artist, 14 for research, unless the
+  topic or notes ask for another period ("this month" = 30, "today" = 2).
+""".strip()
+
+PLANNER = Agent(name="SignalBrief Planner", instructions=PLANNER_INSTRUCTIONS,
+                model=MODEL, output_type=TopicPlan)  # no tools, so structured output is safe
+
+
+async def plan_topic(topic: dict) -> tuple[dict, dict | None]:
+    """Infer kind, query and window from what the reader typed; news search if it fails."""
+    notes = topic.get("notes") or topic.get("why") or "none"
+    try:
+        result = await Runner.run(PLANNER, f"Topic: {topic['name']}\nNotes: {notes}", max_turns=1)
+        p = result.final_output
+        return {"kind": p.kind, "query": p.query.strip() or topic["name"], "days": p.days}, \
+            usage_of(result)
+    except Exception as exc:
+        print(f"[planner] failed on '{topic['name']}': {exc} -> default news plan")
+        return default_plan(topic), None
+
+
+def call_source_tool(tool: str, args: dict) -> str:
+    """Call a source tool directly (used by the widened search; no model involved)."""
+    fn = {"search_news": source_tools.search_news,
+          "search_research_papers": source_tools.search_research_papers,
+          "get_artist_releases": source_tools.get_artist_releases}[tool]
+    try:
+        return fn(**args)
+    except Exception as exc:
+        return json.dumps({"error": str(exc)})
 
 
 SCOUT_INSTRUCTIONS = """
@@ -187,6 +265,9 @@ Writing rules:
 - Write for a general reader: spell out or drop acronyms and jargon the title
   uses without explaining (e.g. "MSS", "BCMA", "AAV") unless they are the
   product or study name itself. Prefer short, plain words.
+- Use only candidates that are really about the topic. Skip sale/deal posts, ads
+  and loosely related items. Candidates marked "found in a wider search" may be
+  older than usual; that is fine, but they must still be on topic.
 - If no candidate is worth a bullet, output exactly:
   _No notable updates in this window._
 Do not add a heading, intro, or sign-off - just the bullets.
@@ -243,20 +324,20 @@ def build_agents(news_server, memory_server) -> tuple[Agent, Agent, Agent]:
     return scout, editor, checker
 
 
-def load_topics(path: Path) -> list[dict]:
-    """Load and validate the user's topic list (max 10 topics)."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    topics = data["topics"] if isinstance(data, dict) else data
-    if not topics:
-        raise ValueError("topics file has no topics")
-    if len(topics) > MAX_TOPICS:
-        print(f"[warn] {len(topics)} topics given; SignalBrief keeps the first {MAX_TOPICS}.")
-        topics = topics[:MAX_TOPICS]
-    for t in topics:
-        t.setdefault("kind", "news")
-        t.setdefault("days", 3)
-        t.setdefault("query", t["name"])
-    return topics
+
+
+def scout_calls(steps: list) -> list[tuple[str, dict]]:
+    """(tool, args) for every source/memory call the Scout made."""
+    calls = []
+    for kind, value in steps:
+        if kind == "action":
+            name, raw = value
+            try:
+                args = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+            except (json.JSONDecodeError, TypeError, ValueError):
+                args = {}
+            calls.append((name, args))
+    return calls
 
 
 def read_scout_items(result) -> tuple[list, list[str], list[str]]:
@@ -294,8 +375,30 @@ def empty_section(topic, note, **extra) -> dict:
 
 async def brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
                       memory: CoverageMemory) -> dict:
+    """One topic, start to finish; reports progress and the finished section to the UI."""
+    progress("topic_start", topic=topic["name"])
+    section = await _brief_topic(agents, topic, memory)
+    progress("topic_done", topic=topic["name"], markdown=section["markdown"],
+             kept=section["stats"]["kept"], factcheck=section.get("factcheck", {}),
+             searched=section.get("searched", []), widened=section.get("widened"),
+             kind=topic.get("kind"), days=topic.get("days"), error="error" in section)
+    return section
+
+
+async def _brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
+                       memory: CoverageMemory) -> dict:
     scout, editor, checker = agents
     usage: dict[str, dict] = {}
+    name = topic["name"]
+
+    # ---- Plan: infer kind, query and window when the reader only typed a topic (M4)
+    if topic.get("kind") not in DEFAULT_DAYS:
+        plan, plan_usage = await plan_topic(topic)
+        if plan_usage:
+            usage["planner"] = plan_usage
+        topic.update(plan, planned=True)
+        print(f"[planner] {name}: kind={plan['kind']} query={plan['query']!r} days={plan['days']}")
+    progress("planned", topic=name, kind=topic["kind"], query=topic["query"], days=topic["days"])
 
     # ---- Agent 1: Scout (ReAct over MCP tools, budget enforced in code)
     prompt = (
@@ -307,7 +410,7 @@ async def brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
         f"Why the reader cares: {topic.get('why', 'not specified')}\n"
         "Research this topic now."
     )
-    budget = ToolBudget(kind=topic.get("kind"))  # hides tools that don't fit the topic kind
+    budget = ToolBudget(kind=topic.get("kind"), label=name)  # hides tools that don't fit the kind
     try:
         scout_result = await Runner.run(scout, prompt, context=budget, hooks=BudgetHooks(),
                                         max_turns=10)
@@ -349,6 +452,27 @@ async def brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
             if key in step:
                 print(f"[react {i}] {key.upper()}: {step[key][:160]}")
 
+    # ---- Widened search (M4): never return an empty edition for a real topic just
+    # because the first window or source was too narrow. Runs only when the tools
+    # returned nothing at all; code calls the tools directly (no model), and every
+    # widened record must share the topic's terms, so a nonsense topic stays empty.
+    calls = scout_calls(steps)
+    widened = None
+    if not sources:
+        progress("widening", topic=name)
+        for tool, args in widen_plan(topic):
+            out = await asyncio.to_thread(call_source_tool, tool, args)
+            calls.append((tool, args))
+            found = {ref: rec for ref, rec in sources_from_tool_outputs([out]).items()
+                     if relevant_to(topic, rec.get("title", ""))}
+            print(f"[widen] {tool}({args}) -> {len(found)} on-topic records")
+            if found:
+                sources = found
+                final = "\n".join(f"- [{ref}] found in a wider search" for ref in list(found)[:6])
+                widened = {"source": SOURCE_LABELS[tool], "days": args.get("days")}
+                break
+    searched = describe_searches(calls)
+
     # ---- HANDOFF 1: Scout -> Editor (payload built in code from real tool records)
     packet = build_research_packet(
         topic, final, sources,
@@ -358,12 +482,14 @@ async def brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
           f"{len(packet['invented_refs'])} invented refs dropped, "
           f"{packet['sources_returned']} records returned by tools")
     base = {"tools": tools_called, "budget": vars(budget), "react": trace, "packet": packet,
-            "scout_retried": retried}
+            "scout_retried": retried, "searched": searched, "widened": widened,
+            "plan": {k: topic.get(k) for k in ("kind", "query", "days")}}
     if not handoff_to_editor(packet):
         print("[handoff 1] not triggered: nothing fresh and verified -> 'No notable updates'")
         return {**empty_section(topic, "no fresh candidates"), **base, "usage": usage}
 
     # ---- Agent 2: Editor
+    progress("writing", topic=name, candidates=len(packet["candidates"]))
     try:
         editor_result = await Runner.run(editor, editor_input(packet), max_turns=2)
     except Exception as exc:
@@ -383,6 +509,7 @@ async def brief_topic(agents: tuple[Agent, Agent, Agent], topic: dict,
           f"{sum(len(i['cited_sources']) for i in request['items'])} cited sources attached")
 
     # ---- Agent 3: Fact-checker (chain-of-thought verdict per bullet)
+    progress("checking", topic=name, bullets=len(bullets))
     report = None
     try:
         checker_result = await Runner.run(checker, json.dumps(request, ensure_ascii=False),
@@ -426,6 +553,18 @@ def markdown_bullets(bullets: list[str], sources: dict) -> list[str]:
     return [b for b in bullets if any(r in sources for r in REF_PATTERN.findall(b))]
 
 
+def section_note(s: dict) -> str:
+    """The small line under a topic heading: window, widening, and what was searched."""
+    t = s["topic"]
+    note = f"{t.get('kind', 'news')} · last {t.get('days', '?')} days"
+    if s.get("widened"):
+        note += (f" · nothing new in that window, so these come from "
+                 f"{s['widened']['source']} in the last {s['widened']['days']} days")
+    elif not s["stats"]["kept"] and s.get("searched"):
+        note += " · searched " + "; ".join(s["searched"])
+    return note
+
+
 def render_newsletter(sections: list[dict], reader: str) -> str:
     today = date.today()
     kept = sum(s["stats"]["kept"] for s in sections)
@@ -443,8 +582,7 @@ def render_newsletter(sections: list[dict], reader: str) -> str:
     if active:
         lines += [f"**New today:** {', '.join(active)}", ""]
     for s in sections:
-        t = s["topic"]
-        lines += [f"## {t['name']}", f"<sub>last {t['days']} days</sub>", "", s["markdown"], ""]
+        lines += [f"## {s['topic']['name']}", f"<sub>{section_note(s)}</sub>", "", s["markdown"], ""]
     lines += [
         "---",
         f"*Verification: {kept} bullets linked to sources returned by live tools this run. "
@@ -456,7 +594,8 @@ def render_newsletter(sections: list[dict], reader: str) -> str:
     return "\n".join(lines)
 
 
-async def run(topics: list[dict], reader: str, memory_dir: Path, write_memory: bool = True):
+async def run(topics: list[dict], reader: str, memory_dir: Path, write_memory: bool = True,
+              parallel: int = PARALLEL):
     memory = CoverageMemory(memory_dir)
     print(f"[memory] {memory.count()} items remembered in {memory_dir}")
     news_server = MCPServerStdio(
@@ -480,10 +619,16 @@ async def run(topics: list[dict], reader: str, memory_dir: Path, write_memory: b
     )
     async with news_server as news_srv, memory_server as mem_srv:
         agents = build_agents(news_srv, mem_srv)
-        sections = []
-        for topic in topics:  # sequential: keeps free APIs + NRP rate limits happy
-            print(f"\n=== Researching: {topic['name']} ({topic['kind']}) ===")
-            sections.append(await brief_topic(agents, topic, memory))
+        # M4: up to `parallel` topics at once (model calls overlap); each MCP server still
+        # runs one source call at a time, so MusicBrainz and Google News limits hold.
+        gate = asyncio.Semaphore(max(1, parallel))
+
+        async def one(topic: dict) -> dict:
+            async with gate:
+                print(f"\n=== Researching: {topic['name']} ({topic.get('kind', 'auto')}) ===")
+                return await brief_topic(agents, topic, memory)
+
+        sections = list(await asyncio.gather(*(one(t) for t in topics)))  # keeps topic order
 
     # Memory is written only after every check, and only for published bullets.
     if write_memory:
@@ -503,6 +648,8 @@ async def main():
     parser.add_argument("--no-memory-write", action="store_true",
                         help="read memory but don't record this run (for demos/tests)")
     parser.add_argument("--output", help="newsletter path (default: output/newsletter_<date>.md)")
+    parser.add_argument("--parallel", type=int, default=PARALLEL,
+                        help=f"topics researched at once (default {PARALLEL}; 1 = one at a time)")
     args = parser.parse_args()
 
     config = json.loads(Path(args.topics).read_text(encoding="utf-8"))
@@ -513,7 +660,8 @@ async def main():
         if not topics:
             sys.exit(f"No topic matches --only {args.only!r}")
 
-    sections = await run(topics, reader, Path(args.memory_dir), not args.no_memory_write)
+    sections = await run(topics, reader, Path(args.memory_dir), not args.no_memory_write,
+                         parallel=args.parallel)
 
     newsletter = render_newsletter(sections, reader)
     OUTPUT_DIR.mkdir(exist_ok=True)

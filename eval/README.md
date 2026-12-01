@@ -14,5 +14,6 @@ Everything else in this folder is the evidence behind that file.
 | `human/Human_Review_1.csv`, `human/Human_Review_2.csv` | Two raters' relevance, tone and single-study framing scores (32 bullets) |
 | `human/human_review_rubric.md`, `human/human_review_results.md` | The rubric the raters used, and the scored results |
 | `after_1.2/eval_run.log` | Rerun after the five 1.2 agent changes (E1–E8; see the README's CHANGES section) |
+| `feedbackfix/` | After the user-testing fixes: E4 and the new E11 (kind inference), 3 runs each, plus a sample newsletter from plain topics |
 
 Reproduce: `python tests/run_eval.py` runs the full suite (about 1 hour, needs the NRP key); `--only E4 E6` runs selected cases, and `--out` sets the output folder (default `eval/latest/`). Cases are defined in `tests/eval_cases.json`.
